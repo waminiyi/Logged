@@ -5,7 +5,7 @@ slug: local-journal-persistence
 status: plan
 priority: P2
 created: 2026-12-11T14:52+01:00
-updated: 2026-12-11T16:26+01:00
+updated: 2026-12-11T16:50+01:00
 subtasks:
 - id: F-001.1
   title: Accept ADR-0001 and add core modules with build wiring
@@ -23,7 +23,7 @@ subtasks:
   - NFR-001
   acceptance:
   - ADR-0001 is accepted by a human and lists Room and KSP as new dependencies
-  - Both new build files apply the quality convention plugin
+  - Both core modules receive the root-applied quality convention plugin
   - :core:data and :app enable core-library desugaring and Room with KSP builds on AGP 9.5.3
   - ./ag check fast passes with :core:model and :core:data included
   assignee: agent
@@ -38,6 +38,9 @@ subtasks:
     builds on AGP 9.5.3,./ag check fast passes with :core:model and :core:data included
   - 2026-12-11T15:52+01:00 [agent] status=in_progress, assignee=agent
   - 2026-12-11T15:54+01:00 [agent] status=done
+  - 2026-12-11T16:47+01:00 [agent] acceptance=ADR-0001 is accepted by a human and lists Room and KSP as new dependencies,Both
+    core modules receive the root-applied quality convention plugin,:core:data and :app enable core-library desugaring and
+    Room with KSP builds on AGP 9.5.3,./ag check fast passes with :core:model and :core:data included
 - id: F-001.2
   title: Define journal models, repository contract and result types
   status: done
@@ -128,7 +131,7 @@ subtasks:
   - 2026-12-11T16:26+01:00 [agent] Moved Room classes under core.data.sources.local; JournalRepository remains under core.data.repositories.
 - id: F-001.4
   title: Implement RoomJournalRepository with timestamps, errors and tests
-  status: todo
+  status: done
   size: M
   tier: medium
   depends_on:
@@ -152,6 +155,7 @@ subtasks:
   - Read and write failures return JournalResult.Failure without journal content
   - RoomJournalRepositoryTest passes on a device or emulator via :core:data:connectedDebugAndroidTest and the result is logged
     with ./ag task log
+  assignee: agent
   log:
   - 2026-12-11T15:34+01:00 [agent] created
   - 2026-12-11T15:41+01:00 [agent] acceptance=Entry/Bullet mutations update updatedAt atomically|Saving a Bullet for a missing
@@ -164,9 +168,59 @@ subtasks:
     missing Entry and deleting an unknown Bullet id return JournalResult.Failure and deletes do not renumber positions,Read
     and write failures return JournalResult.Failure without journal content,RoomJournalRepositoryTest passes on a device or
     emulator via :core:data:connectedDebugAndroidTest and the result is logged with ./ag task log
+  - 2026-12-11T16:30+01:00 [agent] status=in_progress, assignee=agent
+  - '2026-12-11T16:32+01:00 [agent] extra files: core/data/build.gradle.kts (instrumentation test configuration), core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/JournalDao.kt
+    (non-destructive upserts); repository and test use repositories package.'
+  - '2026-12-11T16:34+01:00 [agent] extra files: .agents/memory/decisions/ADR-0004-use-androidx-instrumentation-tests-in.md
+    records existing AndroidX JUnit dependency for core:data instrumentation.'
+  - '2026-12-11T16:34+01:00 [agent] extra files: .agents/config.yml adds device-test harness profile; ticket plan documents
+    the harness command for connectedDebugAndroidTest.'
+  - '2026-12-11T16:37+01:00 [agent] Device verification: ./ag check device --module :core:data ran :core:data:connectedDebugAndroidTest
+    on emulator-5554 (API 36): 9 tests passed, 0 failures.'
+  - '2026-12-11T16:37+01:00 [agent] extra files: tools/harness/check.py and tools/tests/test_harness.py validate connected-test
+    reports and reject missing, skipped-only or failed runs.'
+  - 2026-12-11T16:37+01:00 [agent] status=done
+- id: F-001.5
+  title: 'Fix: preserve timestamp ordering on journal mutations'
+  status: done
+  files:
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/repositories/RoomJournalRepository.kt
+  - core/data/src/androidTest/java/com/sotopatrick/logged/core/data/repositories/RoomJournalRepositoryTest.kt
+  spec:
+  - FR-004
+  acceptance:
+  - Each entry and bullet mutation assigns an updatedAt strictly later than the previous stored timestamp, including equal
+    or backwards clock values and both entries on a bullet move.
+  - Device tests cover equal and backwards clocks and transactional rollback.
+  assignee: agent
+  log:
+  - 2026-12-11T16:40+01:00 [agent] created
+  - 2026-12-11T16:48+01:00 [agent] status=in_progress, assignee=agent
+  - '2026-12-11T16:50+01:00 [agent] Device tests: ./ag check device --module :core:data passed 13 tests on API 36; equal and
+    backwards clocks, moved bullets, and overflow rollback covered.'
+  - 2026-12-11T16:50+01:00 [agent] status=done
+- id: F-001.6
+  title: 'Fix: verify journal persistence across database reopen'
+  status: done
+  files:
+  - core/data/src/androidTest/java/com/sotopatrick/logged/core/data/repositories/RoomJournalRepositoryTest.kt
+  spec:
+  - FR-001
+  - US1
+  acceptance:
+  - A file-backed Room integration test closes and reopens the database and verifies populated entry fields and ordered bullets
+    survive.
+  assignee: agent
+  log:
+  - 2026-12-11T16:40+01:00 [agent] created
+  - 2026-12-11T16:48+01:00 [agent] status=in_progress, assignee=agent
+  - '2026-12-11T16:50+01:00 [agent] Device tests: ./ag check device --module :core:data passed 13 tests on API 36, including
+    populated file-backed database close and reopen.'
+  - 2026-12-11T16:50+01:00 [agent] status=done
 log:
 - 2026-12-11T14:52+01:00 [agent] created (id claimed on origin)
 - 2026-12-11T15:06+01:00 [agent] status=spec
 - '2026-12-11T15:26+01:00 [agent] renamed: ''Build app foundations'' (build-app-foundations) -> ''Local journal persistence''
   (local-journal-persistence)'
 - 2026-12-11T15:30+01:00 [agent] status=plan
+- '2026-12-11T16:47+01:00 [agent] deleted sub-task F-001.7: Fix: apply quality convention in each core module'

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Quality harness: run Gradle quality tasks on changed modules and print a compact findings list.
 
-  ./ag check fast|verify|full [--all] [--module :feature:login] [--max 30] [--dry-run]
-  fast = detekt + Android Lint · verify = fast + unit tests · full = verify + assemble, all modules
+  ./ag check fast|verify|device|full [--all] [--module :feature:login] [--max 30] [--dry-run]
+  fast = detekt + Android Lint · verify = fast + unit tests · device = connected Android tests
+  full = verify + assemble, all modules
 
 Why: raw Gradle output costs thousands of tokens. This prints one line per finding
 (`file:line [rule] message`), parsed from detekt / Android Lint / JUnit reports and compiler errors.
@@ -131,6 +132,21 @@ def parse_junit(path: Path) -> list[Finding]:
     return findings
 
 
+def device_report_findings(paths: list[Path]) -> list[Finding]:
+    if not paths:
+        return [Finding("test", "androidTest", 0, "missing-report", "No connected device test results found")]
+    findings = []
+    executed = 0
+    for path in paths:
+        findings.extend(parse_junit(path))
+        for case in ET.parse(path).getroot().iter("testcase"):
+            if case.find("skipped") is None:
+                executed += 1
+    if not executed:
+        findings.append(Finding("test", "androidTest", 0, "no-tests", "No connected device tests executed"))
+    return findings
+
+
 COMPILER = re.compile(r"^e: (?:file://)?(?P<file>[^:]+\.kts?):(?P<line>\d+):\d+ (?P<msg>.+)$")
 
 
@@ -229,9 +245,13 @@ def main() -> int:
         lint_warnings += warnings
     for report in _recent("**/build/test-results/**/TEST-*.xml", start):
         findings += parse_junit(report)
+    device_findings = []
+    if args.profile == "device":
+        device_findings = device_report_findings(_recent("**/build/outputs/androidTest-results/connected/**/*.xml", start))
+        findings += device_findings
 
     unique = list({(f.tool, f.file, f.line, f.rule, f.message): f for f in findings}.values())
-    ok = code == 0 and not pre_failures
+    ok = code == 0 and not pre_failures and not device_findings
     scope = "all modules" if modules is None else ", ".join(modules)
     print(f"check {args.profile}: {'PASS' if ok else 'FAIL'} ({duration:.0f}s) — {scope}" + (f" [{why}]" if why else ""))
     for failure in pre_failures:

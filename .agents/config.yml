@@ -63,6 +63,10 @@ harness:
       tasks: [detekt, lintDebug, testDebugUnitTest]
       scope: changed
       pre: [ds-check, ds-trace, docs-check, budget]
+    device:
+      description: Connected Android instrumentation tests (use --module for a specific Android module)
+      tasks: [connectedDebugAndroidTest]
+      scope: all
     full:
       description: CI parity on all modules
       tasks: [detekt, lintDebug, testDebugUnitTest, assembleDebug]

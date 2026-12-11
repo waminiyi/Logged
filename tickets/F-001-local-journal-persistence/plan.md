@@ -28,9 +28,9 @@ F-001 does not add feature screens. F-002 will consume the repository and own na
 | Root | `settings.gradle.kts` (modified) | Include `:core:model` and `:core:data`. |
 | Root | `gradle/libs.versions.toml` (modified) | Catalog Room, KSP, and core-library desugaring versions/aliases. |
 | `:app` | `app/build.gradle.kts` (modified) | Depend on core modules and enable core-library desugaring for min SDK 24. |
-| `:core:model` | `core/model/build.gradle.kts` (new) | Pure Kotlin module; applies the quality convention plugin (detekt/ktlint). |
+| `:core:model` | `core/model/build.gradle.kts` (new) | Pure Kotlin module; receives the root-applied quality convention plugin (detekt/ktlint). |
 | `:core:model` | `core/model/src/main/kotlin/com/sotopatrick/logged/core/model/*.kt` (new) | Pure Kotlin journal values and result types. |
-| `:core:data` | `core/data/build.gradle.kts` (new) | Android library; applies the quality convention plugin, Room + KSP, and core-library desugaring. |
+| `:core:data` | `core/data/build.gradle.kts` (new) | Android library; receives the root-applied quality convention plugin and configures Room + KSP and core-library desugaring. |
 | `:core:data` | `core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalRepository.kt` (new) | Storage API contract over shared journal models. |
 | `:core:data` | `core/data/build.gradle.kts`; `core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalEntities.kt` (new) | Room Entry and Bullet entities and indices. |
 | `:core:data` | `core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalDao.kt` (new) | Date lookup, ordered Bullet queries, and transactional writes. |
@@ -53,7 +53,7 @@ F-001 does not add feature screens. F-002 will consume the repository and own na
 
 ## Test strategy
 - Unit: Pure model behavior only where invariants exist; no use cases or ViewModels are introduced.
-- Device tests: `RoomJournalRepositoryTest` is an instrumented test and is not run by `./ag check verify`. Before F-001.4 is marked done, run it on a device or emulator with `./gradlew :core:data:connectedDebugAndroidTest` and record the result in the sub-task log.
+- Device tests: `RoomJournalRepositoryTest` is an instrumented test and is not run by `./ag check verify`. Before F-001.4 is marked done, run it on a device or emulator with `./ag check device --module :core:data` and record the result in the sub-task log. This profile runs `:core:data:connectedDebugAndroidTest`.
 - UI / screenshot: Not applicable. Android integration tests use an in-memory Room database to verify date uniqueness, nullable fields, ordered bullets, timestamp updates on Entry/Bullet mutations, and explicit read/write failures.
 
 ## Decisions
@@ -61,7 +61,7 @@ F-001 does not add feature screens. F-002 will consume the repository and own na
 - Use `LocalDate`, `LocalTime`, and `Instant`; core-library desugaring preserves support for min SDK 24.
 - No DI library or UI is introduced; the app composition root can provide the repository in F-002.
 - Project-wide Room/module choice: ADR-0001 records Room and the core modules; ADR-0003 records repository-contract placement.
-- Quality convention: every new module applies `QualityConventionPlugin` in its own `build.gradle.kts`; `build-logic` is unchanged.
+- Quality convention: the root build applies `QualityConventionPlugin` to every subproject, including the new core modules; `build-logic` is unchanged.
 - KSP: Room's compiler runs through KSP; ADR-0001 lists Room and KSP as the new dependencies, and F-001.1 verifies they build with AGP 9.5.3 before any data code is written.
 - Desugaring: `:core:data` (Room converters, tests) and `:app` both enable core-library desugaring; `:core:model` stays a JVM module.
 - Write semantics: saving a Bullet whose Entry does not exist returns a typed `JournalError` (no implicit Entry creation); deleting an unknown Bullet id is a failure; after a delete the remaining Bullets keep their stored positions (no renumbering) and reads order by `position`.

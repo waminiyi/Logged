@@ -35,6 +35,15 @@ class Parsers(TempDirTest):
         self.assertEqual(finding.file, "LoginTest.kt:33")
         self.assertEqual(finding.rule, "LoginTest.rejects bad email")
 
+    def test_device_reports_reject_failures_missing_reports_and_skipped_tests(self):
+        self.assertEqual(check.device_report_findings([])[0].rule, "missing-report")
+        failed = write(self.root, "failed.xml", JUNIT)
+        self.assertEqual(check.device_report_findings([failed])[0].rule, "LoginTest.rejects bad email")
+        skipped = write(self.root, "skipped.xml", '<testsuite><testcase name="skip"><skipped/></testcase></testsuite>')
+        self.assertEqual(check.device_report_findings([skipped])[0].rule, "no-tests")
+        passed = write(self.root, "passed.xml", '<testsuite><testcase name="ok"/></testsuite>')
+        self.assertEqual(check.device_report_findings([passed]), [])
+
     def test_kotlin_compiler_errors(self):
         log = "e: file:///p/app/src/A.kt:7:5 Unresolved reference: foo\nBUILD FAILED"
         [finding] = check.parse_log(log)
