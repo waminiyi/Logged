@@ -25,5 +25,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Logged"
 include(":app")
+include(":core:data")
+include(":core:model")
 include(":design-system")
 include(":detekt-rules")
