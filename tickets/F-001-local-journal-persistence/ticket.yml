@@ -5,7 +5,7 @@ slug: local-journal-persistence
 status: plan
 priority: P2
 created: 2026-12-11T14:52+01:00
-updated: 2026-12-11T16:58+01:00
+updated: 2026-12-11T17:01+01:00
 subtasks:
 - id: F-001.1
   title: Accept ADR-0001 and add core modules with build wiring
@@ -240,15 +240,20 @@ subtasks:
   - 2026-12-11T16:58+01:00 [agent] status=done
 - id: F-001.8
   title: 'Fix: verify persisted bullet edits'
-  status: todo
+  status: done
   files:
   - core/data/src/androidTest/java/com/sotopatrick/logged/core/data/repositories/RoomJournalRepositoryTest.kt
   spec:
   - FR-003
   acceptance:
   - An instrumented test reads an edited bullet and verifies its new text, identity, ordering, and absence of duplicate bullets.
+  assignee: agent
   log:
   - 2026-12-11T16:54+01:00 [agent] created
+  - 2026-12-11T17:01+01:00 [agent] status=in_progress, assignee=agent
+  - '2026-12-11T17:01+01:00 [agent] Device verification: ./ag check device --module :core:data passed 14 tests on API 36,
+    including edited bullet text, identity, order, and uniqueness.'
+  - 2026-12-11T17:01+01:00 [agent] status=done
 log:
 - 2026-12-11T14:52+01:00 [agent] created (id claimed on origin)
 - 2026-12-11T15:06+01:00 [agent] status=spec

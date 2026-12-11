@@ -84,6 +84,25 @@ class RoomJournalRepositoryTest {
     }
 
     @Test
+    fun givenExistingBullet_whenTextIsEdited_thenReadReturnsOneUpdatedBulletInOrder() = runBlocking {
+        assertEquals(JournalResult.Success(entry().copy(updatedAt = time)), repository.saveEntry(entry()))
+        val first = bullet("first", JournalSection.TODAY, 1)
+        val original = bullet("edited", JournalSection.TODAY, 3)
+        val last = bullet("last", JournalSection.TODAY, 5)
+        assertEquals(JournalResult.Success(Unit), repository.saveBullet(last))
+        assertEquals(JournalResult.Success(Unit), repository.saveBullet(original))
+        assertEquals(JournalResult.Success(Unit), repository.saveBullet(first))
+        val edited = original.copy(text = "Updated text")
+        assertEquals(JournalResult.Success(Unit), repository.saveBullet(edited))
+        assertEquals(
+            JournalResult.Success(
+                EntryWithBullets(entry().copy(updatedAt = time.plusNanos(4)), listOf(first, edited, last)),
+            ),
+            repository.getEntry(date),
+        )
+    }
+
+    @Test
     fun givenBulletChanges_whenSavedAndDeleted_thenTimestampChangesWithoutRenumbering() = runBlocking {
         repository.saveEntry(entry())
         val first = bullet("first", JournalSection.TODAY, 2)
