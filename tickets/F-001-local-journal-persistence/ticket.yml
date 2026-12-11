@@ -5,7 +5,7 @@ slug: local-journal-persistence
 status: plan
 priority: P2
 created: 2026-12-11T14:52+01:00
-updated: 2026-12-11T16:50+01:00
+updated: 2026-12-11T16:58+01:00
 subtasks:
 - id: F-001.1
   title: Accept ADR-0001 and add core modules with build wiring
@@ -217,6 +217,38 @@ subtasks:
   - '2026-12-11T16:50+01:00 [agent] Device tests: ./ag check device --module :core:data passed 13 tests on API 36, including
     populated file-backed database close and reopen.'
   - 2026-12-11T16:50+01:00 [agent] status=done
+- id: F-001.7
+  title: 'Fix: prevent automatic cloud backup of journal data'
+  status: done
+  files:
+  - app/src/main/AndroidManifest.xml
+  - app/src/main/res/xml/backup_rules.xml
+  - app/src/main/res/xml/data_extraction_rules.xml
+  spec:
+  - NFR-001
+  acceptance:
+  - Journal databases and their sidecar files are excluded from Android cloud backup across supported API levels.
+  - Add a regression check covering the effective backup configuration.
+  assignee: agent
+  log:
+  - 2026-12-11T16:54+01:00 [agent] created
+  - 2026-12-11T16:56+01:00 [agent] status=in_progress, assignee=agent
+  - '2026-12-11T16:56+01:00 [agent] extra files: app/src/androidTest/java/com/sotopatrick/logged/BackupConfigurationTest.kt
+    verifies merged manifest and referenced backup rules on device.'
+  - '2026-12-11T16:58+01:00 [agent] Device verification: ./ag check device --module :app passed on API 36; merged manifest
+    references rules excluding both database domains from cloud backup.'
+  - 2026-12-11T16:58+01:00 [agent] status=done
+- id: F-001.8
+  title: 'Fix: verify persisted bullet edits'
+  status: todo
+  files:
+  - core/data/src/androidTest/java/com/sotopatrick/logged/core/data/repositories/RoomJournalRepositoryTest.kt
+  spec:
+  - FR-003
+  acceptance:
+  - An instrumented test reads an edited bullet and verifies its new text, identity, ordering, and absence of duplicate bullets.
+  log:
+  - 2026-12-11T16:54+01:00 [agent] created
 log:
 - 2026-12-11T14:52+01:00 [agent] created (id claimed on origin)
 - 2026-12-11T15:06+01:00 [agent] status=spec
