@@ -4,8 +4,8 @@ status: draft   # draft | approved  (a human sets approved when tickets.require_
 # F-001 — Plan: Local journal persistence
 
 ## Approach
-Create `:core:model` for immutable Entry/Bullet values and the repository result contract; keep it pure Kotlin.
-Create `:core:data` as the Room adapter. Use Entry date as the unique key and store Bullets by id with entry date, section, and position.
+Create `:core:model` for immutable Entry/Bullet values and repository result types; keep it pure Kotlin.
+Create `:core:data` for the journal repository contract and Room adapter. Use Entry date as the unique key and store Bullets by id with entry date, section, and position.
 Expose ordered Entry-with-Bullets reads and save/delete operations through `JournalRepository`; use transactions so Bullet mutations also update the parent Entry's `updatedAt`.
 Use an injected clock for timestamps and typed storage failures at the repository boundary; do not log journal contents.
 Enable Room schema export and core-library desugaring for date/time types on the app's minimum supported Android version.
@@ -14,7 +14,7 @@ F-001 does not add feature screens. F-002 will consume the repository and own na
 ## Constitution compliance
 | Article | OK / deviation | Note |
 |---|---|---|
-| C-1 Architecture | OK | Pure Kotlin contracts/models in `:core:model`; Room adapter in `:core:data`; no feature-to-feature dependencies. |
+| C-1 Architecture | OK | Pure Kotlin models in `:core:model`; repository contract and Room adapter in `:core:data`; no feature-to-feature dependencies. |
 | C-2 UI | OK | No UI changes in F-001. |
 | C-3 Data & privacy | OK | Journal data stays local; no content logging or network path. |
 | C-4 Product scope | OK | Implements only V1 Entry/Bullet persistence and date/timestamp rules. |
@@ -29,8 +29,9 @@ F-001 does not add feature screens. F-002 will consume the repository and own na
 | Root | `gradle/libs.versions.toml` (modified) | Catalog Room, KSP, and core-library desugaring versions/aliases. |
 | `:app` | `app/build.gradle.kts` (modified) | Depend on core modules and enable core-library desugaring for min SDK 24. |
 | `:core:model` | `core/model/build.gradle.kts` (new) | Pure Kotlin module; applies the quality convention plugin (detekt/ktlint). |
-| `:core:model` | `core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalModels.kt` (new) | Pure Kotlin domain values and repository contract. |
+| `:core:model` | `core/model/src/main/kotlin/com/sotopatrick/logged/core/model/*.kt` (new) | Pure Kotlin journal values and result types. |
 | `:core:data` | `core/data/build.gradle.kts` (new) | Android library; applies the quality convention plugin, Room + KSP, and core-library desugaring. |
+| `:core:data` | `core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalRepository.kt` (new) | Storage API contract over shared journal models. |
 | `:core:data` | `core/data/build.gradle.kts`; `core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalEntities.kt` (new) | Room Entry and Bullet entities and indices. |
 | `:core:data` | `core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalDao.kt` (new) | Date lookup, ordered Bullet queries, and transactional writes. |
 | `:core:data` | `core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalDatabase.kt` (new) | Room database and type converters. |
@@ -42,9 +43,9 @@ F-001 does not add feature screens. F-002 will consume the repository and own na
 - `data class Entry(date: LocalDate, mood: Mood?, sleepQuality: Int?, bedtime: LocalTime?, wakeTime: LocalTime?, waterMl: Int, sport: Boolean?, updatedAt: Instant)`
 - `data class Bullet(id: String, entryDate: LocalDate, section: JournalSection, position: Int, text: String)`
 - `data class EntryWithBullets(entry: Entry, bullets: List<Bullet>)`
-- `interface JournalRepository { suspend fun getEntry(date: LocalDate): JournalResult<EntryWithBullets?>; suspend fun saveEntry(entry: Entry): JournalResult<Entry>; suspend fun saveBullet(bullet: Bullet): JournalResult<Unit>; suspend fun deleteBullet(id: String): JournalResult<Unit> }`
 - `enum class JournalSection`; `enum class Mood` (five V1 values).
 - `sealed interface JournalResult<out T>` with `Success<T>` and `Failure(JournalError)`; `JournalError` exposes typed read/write failures without journal content.
+- `JournalRepository` in `:core:data` exposes entry and bullet storage operations using the `:core:model` types.
 
 ## Design system
 - Components used (checked via `ds_search` / `ds_component`): None; F-001 is data-only.
@@ -56,10 +57,10 @@ F-001 does not add feature screens. F-002 will consume the repository and own na
 - UI / screenshot: Not applicable. Android integration tests use an in-memory Room database to verify date uniqueness, nullable fields, ordered bullets, timestamp updates on Entry/Bullet mutations, and explicit read/write failures.
 
 ## Decisions
-- Use a pure Kotlin `:core:model` plus Android `:core:data` boundary, consistent with the project module map and C-1.
+- Keep pure Kotlin value and result types in `:core:model`; keep the repository contract and Room implementation in Android `:core:data` as recorded in ADR-0003.
 - Use `LocalDate`, `LocalTime`, and `Instant`; core-library desugaring preserves support for min SDK 24.
 - No DI library or UI is introduced; the app composition root can provide the repository in F-002.
-- Project-wide Room/module choice: ADR-0001 is proposed and requires acceptance before implementation.
+- Project-wide Room/module choice: ADR-0001 records Room and the core modules; ADR-0003 records repository-contract placement.
 - Quality convention: every new module applies `QualityConventionPlugin` in its own `build.gradle.kts`; `build-logic` is unchanged.
 - KSP: Room's compiler runs through KSP; ADR-0001 lists Room and KSP as the new dependencies, and F-001.1 verifies they build with AGP 9.5.3 before any data code is written.
 - Desugaring: `:core:data` (Room converters, tests) and `:app` both enable core-library desugaring; `:core:model` stays a JVM module.

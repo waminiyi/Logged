@@ -5,7 +5,7 @@ slug: local-journal-persistence
 status: plan
 priority: P2
 created: 2026-12-11T14:52+01:00
-updated: 2026-12-11T15:55+01:00
+updated: 2026-12-11T16:26+01:00
 subtasks:
 - id: F-001.1
   title: Accept ADR-0001 and add core modules with build wiring
@@ -40,13 +40,21 @@ subtasks:
   - 2026-12-11T15:54+01:00 [agent] status=done
 - id: F-001.2
   title: Define journal models, repository contract and result types
-  status: in_progress
+  status: done
   size: S
   tier: small
   depends_on:
   - F-001.1
   files:
-  - core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalModels.kt
+  - core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalRepository.kt
+  - core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Entry.kt
+  - core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Bullet.kt
+  - core/model/src/main/kotlin/com/sotopatrick/logged/core/model/EntryWithBullets.kt
+  - core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Mood.kt
+  - core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalSection.kt
+  - core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalError.kt
+  - core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalResult.kt
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/repositories/JournalRepository.kt
   spec:
   - FR-001
   - FR-002
@@ -54,10 +62,9 @@ subtasks:
   - FR-008
   - plan.md#models--contracts
   acceptance:
-  - All journal models and contracts exist with KDoc (Entry; Bullet; EntryWithBullets; Mood with five V1 values; JournalSection
-    with three V1 sections; JournalRepository; JournalResult and JournalError)
-  - Property is spelled bedtime everywhere
-  - Module is pure Kotlin
+  - All journal models and result types have KDoc; JournalRepository resides in :core:data
+  - bedtime is spelled consistently
+  - :core:model remains pure Kotlin
   assignee: agent
   log:
   - 2026-12-11T15:34+01:00 [agent] created
@@ -69,17 +76,31 @@ subtasks:
     Mood with five V1 values; JournalSection with three V1 sections; JournalRepository; JournalResult and JournalError),Property
     is spelled bedtime everywhere,Module is pure Kotlin
   - 2026-12-11T15:55+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-11T15:58+01:00 [agent] status=done
+  - '2026-12-11T15:59+01:00 [agent] extra files: split JournalModels.kt into one file per declaration (Mood, JournalSection,
+    Entry, Bullet, EntryWithBullets, JournalError, JournalResult, JournalRepository)'
+  - 2026-12-11T16:11+01:00 [agent] status=todo
+  - 2026-12-11T16:11+01:00 [agent] files=core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Entry.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Bullet.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/EntryWithBullets.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Mood.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalSection.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalError.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalResult.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalRepository.kt,
+    acceptance=All journal models and result types have KDoc; JournalRepository resides in :core:data,bedtime is spelled consistently,:core:model
+    remains pure Kotlin
+  - 2026-12-11T16:11+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-11T16:11+01:00 [agent] files=core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalRepository.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Entry.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Bullet.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/EntryWithBullets.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Mood.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalSection.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalError.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalResult.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalRepository.kt
+  - 2026-12-11T16:13+01:00 [agent] status=done
+  - 2026-12-11T16:25+01:00 [agent] files=core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalRepository.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Entry.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Bullet.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/EntryWithBullets.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Mood.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalSection.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalError.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalResult.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/repository/JournalRepository.kt
+  - 2026-12-11T16:25+01:00 [agent] files=core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalRepository.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Entry.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Bullet.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/EntryWithBullets.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/Mood.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalSection.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalError.kt,core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalResult.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/repositories/JournalRepository.kt
 - id: F-001.3
   title: Implement Room schema, DAO and database
-  status: todo
+  status: done
   size: M
   tier: medium
   depends_on:
   - F-001.2
   files:
-  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalEntities.kt
-  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalDao.kt
-  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalDatabase.kt
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/EntryEntity.kt
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/BulletEntity.kt
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/JournalDao.kt
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/JournalDatabase.kt
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/JournalTypeConverters.kt
   spec:
   - FR-001
   - FR-002
@@ -88,8 +109,23 @@ subtasks:
   acceptance:
   - Entry keyed uniquely by date; Bullets ordered by section and position
   - Room schema is exported
+  assignee: agent
   log:
   - 2026-12-11T15:34+01:00 [agent] created
+  - 2026-12-11T16:16+01:00 [agent] status=in_progress, assignee=agent
+  - '2026-12-11T16:19+01:00 [agent] extra files: core/data/schemas/com.sotopatrick.logged.core.data.JournalDatabase/1.json
+    (required Room schema export)'
+  - 2026-12-11T16:19+01:00 [agent] status=done
+  - 2026-12-11T16:21+01:00 [agent] files=core/data/src/main/kotlin/com/sotopatrick/logged/core/data/EntryEntity.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/BulletEntity.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalDao.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalDatabase.kt
+  - 2026-12-11T16:21+01:00 [agent] Split Room entities into EntryEntity.kt and BulletEntity.kt; all source files remain grouped
+    by package.
+  - 2026-12-11T16:25+01:00 [agent] files=core/data/src/main/kotlin/com/sotopatrick/logged/core/data/local/EntryEntity.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/local/BulletEntity.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/local/JournalDao.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/local/JournalDatabase.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/local/JournalTypeConverters.kt
+  - 2026-12-11T16:25+01:00 [agent] Reorganized Room classes under core.data.local and separated JournalTypeConverters.kt;
+    moved JournalRepository to core.data.repository.
+  - 2026-12-11T16:25+01:00 [agent] files=core/data/src/main/kotlin/com/sotopatrick/logged/core/data/repositories/local/EntryEntity.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/repositories/local/BulletEntity.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/repositories/local/JournalDao.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/repositories/local/JournalDatabase.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/repositories/local/JournalTypeConverters.kt
+  - 2026-12-11T16:25+01:00 [agent] Moved Room classes to core.data.repositories.local and JournalRepository to core.data.repositories.
+  - 2026-12-11T16:26+01:00 [agent] files=core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/EntryEntity.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/BulletEntity.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/JournalDao.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/JournalDatabase.kt,core/data/src/main/kotlin/com/sotopatrick/logged/core/data/sources/local/JournalTypeConverters.kt
+  - 2026-12-11T16:26+01:00 [agent] Moved Room classes under core.data.sources.local; JournalRepository remains under core.data.repositories.
 - id: F-001.4
   title: Implement RoomJournalRepository with timestamps, errors and tests
   status: todo
