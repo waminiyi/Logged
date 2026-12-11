@@ -1,0 +1,54 @@
+name: quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the guard diffs against the PR base / previous push tip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+
+      # Server-side twin of the pre-commit hook: `git commit --no-verify` or a hand-edited ticket.yml stop here.
+      - name: Guard (baselines never grow, no bypassed gates)
+        env:
+          AG_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "${AG_BASE:-}" = "0000000000000000000000000000000000000000" ]; then unset AG_BASE; fi
+          ./ag guard --ci
+
+      - name: Tooling self-tests
+        run: ./ag selftest
+
+      # ds-check, tickets-validate and ds-trace run as pre-steps of the `full` profile
+      - name: Harness (CI parity)
+        run: ./ag check full
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports
+          path: |
+            build/agentic/
+            **/build/reports/detekt/
+            **/build/reports/lint-results*.xml
+          if-no-files-found: ignore
