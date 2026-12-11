@@ -1,44 +1,45 @@
-# Constitution
+# Logged app constitution
 
-Non-negotiable principles. Changing this file requires an ADR and human approval.
-Every plan and review must check compliance article by article (cite as `C-<n>`).
+Non-negotiable principles for the Logged journaling app. Every plan and review checks each article by its `C-<n>` identifier. Changes to this constitution require an ADR and human approval.
 
-## C-1 Architecture
-- Layers: `ui` (Compose screens + ViewModels) → `domain` (use cases, pure Kotlin, optional) → `data` (repositories, data sources).
-  Dependencies point inward only. `domain` has no Android import.
-- One feature = one module `:feature:<name>`; shared code in `:core:*`. Feature modules never depend on each other.
-- Unidirectional data flow: ViewModel exposes `StateFlow<UiState>` (immutable data class), receives `onEvent(UiEvent)` or plain functions. One-shot effects via `Channel`/`SharedFlow`, never via state flags.
-- Dependency injection through constructors (Hilt/Koin per project.md). No service locator calls in business code.
+## C-1 App architecture
+- Keep UI, domain, and data responsibilities separate; dependencies point inward. Domain logic is pure Kotlin and has no Android dependencies.
+- A feature owns its screens and ViewModels. Shared models and data access belong in core modules; features do not depend on one another.
+- ViewModels expose immutable `StateFlow<UiState>` and accept explicit events or functions. Deliver one-time effects through `Channel` or `SharedFlow`, not state flags.
+- Use constructor injection; do not call a service locator from business logic.
 
-## C-2 UI & design system
-- Screens use only `Ds*` components and `DsTheme` tokens. No `MaterialTheme`, `Color(...)`, literal `dp`/`sp` outside `:design-system`.
-- A missing component is added to `:design-system` (annotated `@DsComponent`, documented, previewed), never inlined in a feature.
-- Composables: stateless by default, `modifier: Modifier = Modifier` as first optional parameter, state hoisted.
-- Preview for every screen state: feed each screen's states (loading, empty, error, content…) through a `PreviewParameterProvider` passed with `@PreviewParameter`, one provider per `UiState`, instead of duplicating `@Preview` functions.
+## C-2 App UI
+- Build screens with Jetpack Compose and the app's `:design-system` components and theme tokens; do not use Material components directly in feature screens.
+- Add reusable UI components to `:design-system` rather than implementing a competing feature-local version.
+- Composables are stateless by default, hoist state, and accept `modifier: Modifier = Modifier` as the first optional parameter.
+- Preview each screen state (loading, empty, error, content, as applicable) through `PreviewParameterProvider`.
+- User-facing strings support French and English; do not hardcode interface copy in composables.
 
-## C-3 Code clarity
-> Size, complexity, `!!`, `GlobalScope`, swallowed exceptions, TODO format and formatting are enforced by detekt/ktlint and `./ag check`
-> (`config/detekt/detekt.yml`): not repeated here. Only what tools cannot check:
-- Names say intent; no abbreviations except well-known ones (`id`, `url`, `ui`).
-- Errors modeled explicitly (`Result`/sealed types) at layer boundaries.
-- KDoc on every public declaration of `:core:*` and `:design-system`.
-- No dead code, no commented-out code.
+## C-3 Data and privacy
+- V1 journal data stays on device. Do not send journal content to a network service or add cloud backup in V1.
+- Keep health and journal data private. Optional app lock uses biometrics or device credentials; do not create or store a separate app password.
+- Invalid backup imports must not change stored data. Apply valid imports per date and `updatedAt` as specified in `docs/functionnal_specs.md`.
+- Do not log journal contents or include them in analytics or crash diagnostics.
 
-## C-4 Tests
-- Every use case and ViewModel has unit tests (JUnit5/JUnit4 per project.md, Turbine for flows, fakes over mocks).
-- A bug fix starts with a failing test reproducing the bug.
-- Tests are named `given_when_then` or backtick sentences; one behavior per test.
+## C-4 Product scope
+- Implement only behavior in the approved product spec. V1 excludes custom sections, statistics, tags, voice input, cloud backup, and widgets.
+- Any change to V1 scope, including remote storage or new product features, requires an updated spec before implementation.
+- Preserve date-keyed entry uniqueness, optional entry fields, and `updatedAt` updates for entry or bullet changes.
 
-## C-5 Dependencies & scope
-- No new library, module, or pattern without an ADR (`./ag adr new "title"`). Ticket-local choices go in the "Decisions" section of its `plan.md`.
-- Implement only what the spec asks. No speculative abstractions ("we might need").
-- Public API changes must be listed in the plan.
+## C-5 Error handling and clarity
+- Use names that express intent; avoid abbreviations except established terms such as `id`, `url`, and `ui`.
+- Model errors explicitly at layer boundaries; never silently swallow failures or substitute success-shaped fallback data.
+- Add KDoc to public declarations in shared core and design-system modules.
+- Do not leave dead or commented-out code.
 
-## C-6 Quality gates
-- `./ag check verify` green before a sub-task is `done`. detekt and lint baselines must not grow.
-- Never suppress a detekt or lint finding without a one-line justification comment.
-- Generated files (files from `./ag init`, `.agents/generated/*`, `config/detekt/design-system.generated.yml`) are never edited by hand.
+## C-6 Tests and quality
+- Unit-test each use case and ViewModel; use fakes over mocks. Test flows with the project's established tools.
+- Bug fixes begin with a failing test that reproduces the reported behavior.
+- Name tests `given_when_then` or as backtick sentences; each test covers one behavior.
+- Run the repository's verification checks for changes. Do not add lint or detekt baseline findings or suppress a finding without a clear justification.
+- Never hand-edit generated files.
 
-## C-7 Cost discipline (agents)
-- Follow the context budget in `AGENTS.md`. Prefer targeted queries over broad reads.
-- Keep artifacts short: a spec is ≤ 2 pages, a plan ≤ 2 pages, a review lists findings, not praise.
+## C-7 Dependencies and decisions
+- Do not add a dependency, module, or architectural pattern without recording an ADR.
+- Keep persistence, navigation, and dependency-injection choices undecided until a product requirement needs them; then record the choice before implementation.
+- Keep public API changes explicit in the implementation plan.

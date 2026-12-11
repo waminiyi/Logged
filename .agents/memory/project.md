@@ -1,58 +1,53 @@
 # Project memory
 
-Living facts about this repository. Keep ≤ 150 lines: replace outdated lines, don't append history.
-Updated by `/sdd-remember` (human-reviewed). A line saying "not decided" is a fact: do not invent the missing choice, ask or write an ADR.
+Living facts about the Logged journaling app. Keep ≤ 150 lines; replace outdated facts rather than appending history.
+Unresolved choices are marked "not decided"; do not infer them from examples or tooling.
 
 ## Identity
-- App: Logged — Android Jetpack Compose app built with The Droid Kit (the `:app` module is still the Android Studio template: no product feature yet).
-- Package root: `com.sotopatrick.logged` (`:app`), `com.sotopatrick.logged.ds` (`:design-system`), `com.sotopatrick.logged.detekt` (`:detekt-rules`)
-- Min/compile/target SDK: 24 / 37 / 37 · Kotlin 2.2.10 · AGP 9.5.3 · Gradle 9.6.0 · JDK 17+ (CI: Temurin 17)
+- App: Logged — native Android journaling app built with Kotlin and Jetpack Compose. V1 requirements: `docs/functionnal_specs.md`.
+- V1: local-only data, French and English UI, no monetization; the app is not yet implemented beyond template code in `:app`.
+- Screens: auto-saving Today, History, Search, Export/Backup, Settings, skippable Onboarding.
+- Packages: `com.sotopatrick.logged` (`:app`), `com.sotopatrick.logged.ds` (`:design-system`), `com.sotopatrick.logged.detekt` (`:detekt-rules`).
+- Min/compile/target SDK: 24 / 37 / 37 · Kotlin 2.2.10 · AGP 9.5.3 · Gradle 9.6.0 · JDK 17+.
 
-## Stack
-- UI: Jetpack Compose + `:design-system` (Material 3 hidden behind `Ds*` components); Compose BOM 2026.02.01
-- DI: not decided (no module needs it yet): Hilt or Koin via ADR when the first injected class appears · Navigation: not decided
-- Async: Coroutines/Flow · Network / persistence / images: not decided
-- Tests: JUnit4 in Android modules (`:app`), JUnit5 in pure-JVM modules (`:detekt-rules`), Turbine for flows when `:core:*` exists, fakes over mocks
-- Quality: detekt 1.23.8 + ktlint (detekt-formatting) + Compose rules + Android Lint, wired by the `agentic.quality` convention plugin (`build-logic`)
+## App technology
+- UI: Jetpack Compose with `:design-system`; Material 3 is wrapped by `Ds*` components.
+- Dependency injection, navigation, and local persistence technology: not decided.
+- Async: Coroutines/Flow. Network access is not part of V1.
+- Tests: JUnit4 in Android modules; JUnit5 in pure JVM modules; use fakes over mocks.
+- Static analysis: detekt, ktlint, Compose rules, and Android Lint via `build-logic`.
+
+## Product rules
+- One entry per date; past dates can be created and edited. All entry fields are optional.
+- Mood has five choices. Sleep stores quality, bedtime, and wake time; duration is calculated across midnight.
+- Hydration is stored in ml, has no daily goal, cannot go below zero, and changes by 50, 100, or 250 ml (default 100).
+- Health and journal sections are collapsible. Bullets in "What's on my mind", "Today", and "Tomorrow" can be added, edited, and deleted.
+- Tomorrow carry-over copies bullets from the latest earlier entry only when Today is empty; it leaves the source unchanged, can be used again if Today is emptied, and is hidden when there is nothing to copy.
+- Any entry or bullet change updates `updatedAt`.
+- History has list/calendar views, mood indicators, and entry deletion. Search is full-text over bullets and opens the matching entry.
+- Markdown export supports all dates, current month, last 30 days, or a custom range; users choose fields, and one file is shared through Android.
+- JSON backup is complete and versioned. Import adds missing dates, replaces an existing date only when the imported `updatedAt` is newer, skips older/equal entries, and leaves data unchanged for invalid files. Deleted entries present in the backup are restored with an on-screen indication.
+- Optional app lock uses biometrics or device credentials. The optional daily evening reminder has a configurable time. A Play Store privacy policy is required.
+- Out of V1: custom sections, statistics, tags, voice input, cloud backup, and widgets.
 
 ## Module map
-| Module | Role | Exists |
+| Module | App role | Status |
 |---|---|---|
-| `:app` | Entry point (still template code, baselined in `app/detekt-baseline.xml`) | yes |
-| `:design-system` | Tokens, theme, `Ds*` components (source of truth for UI) | yes |
-| `:detekt-rules` | Custom detekt rules enforcing the design system (JVM, JUnit5) | yes |
-| `build-logic` | Gradle convention plugins | yes |
-| `:core:model` / `:core:data` | Pure Kotlin models / repositories (constitution C-1) | planned, create with a ticket |
-| `:feature:<x>` | One feature: screen(s) + ViewModel | planned, one per feature |
+| `:app` | Android application entry point | Exists; template only |
+| `:design-system` | App theme, tokens, and shared UI components | Exists |
+| `:core:model` / `:core:data` | Shared models and data access | Planned |
+| `:feature:<name>` | A user-facing app feature and its screens/ViewModel | Planned |
+| `:detekt-rules` | Static-analysis rules for app UI conventions | Exists |
+| `build-logic` | Gradle build conventions | Exists |
 
-## Conventions not enforced by tools
-- ViewModel naming: `<Screen>ViewModel`, state `<Screen>UiState`, events `<Screen>Event`.
-- Package by feature, not by layer.
-- English only, everywhere (code, specs, plans, reviews, tickets, commits).
-- A feature is not "done" until `review.md` has `verdict: approve` in its front matter.
-
-## Commands
-- Harness: `./ag check fast|verify|full` (profiles in `.agents/config.yml`). Never raw `./gradlew` for checks.
-- Anti-bypass: `./ag guard` (also the pre-commit hook and a CI step). Tooling tests: `./ag selftest`. Environment: `./ag doctor`. Docs vs tooling: `./ag docs --check`.
-- Fresh clone: `./scripts/bootstrap.sh`
-- Run app: `./gradlew :app:installDebug`
+## App conventions
+- Organize feature code by feature, not by technical layer.
+- Name ViewModels `<Screen>ViewModel`, state `<Screen>UiState`, and events `<Screen>Event`.
+- Keep app-facing documentation and code in English; user-facing UI supports French and English.
+- Keep persistence local in V1; any proposal to add remote data or out-of-scope features requires updating the product spec first.
 
 ## Glossary
-Terms of the kit itself (there is no product domain yet: add domain terms with the first feature).
-| Term | Code name | Definition |
-|---|---|---|
-| Ticket | `F-012` / `B-007` | What we deliver: a feature or a bug, with its spec/plan/review in `tickets/<ID>-<slug>/` |
-| Sub-task | `F-012.3` | How a ticket is implemented, stored in its `ticket.yml`, executed by one agent session |
-| Gate | `./ag gate <step> <ID>` | Prerequisite check of a workflow step; the CLI enforces the critical ones itself |
-| Baseline | `*-baseline.xml` | Known findings tolerated for legacy code. May shrink, never grows (C-6) |
-| Approval | `.agents/approvals.yml` | Human-only exception to the guard (baseline growth, forced gate) |
-| Catalog | `.agents/generated/design-system.json` | Machine-readable design system, generated by `./ag ds`, served by the MCP server |
-
-## Pitfalls & lessons
-Actionable lessons (max ~30). Format: `- <context>: <lesson> (source: F-012 | B-007 | review)`
-- `./ag check` scope: "changed" = changes since the merge-base with `origin/main`, plus modules that depend on them. On the base branch it starts from the last green run (`build/agentic/last-green`); with none it checks everything (source: kit hardening)
-- System `python3` has no PyYAML: `./ag` and the MCP server fall back to `uv run --with pyyaml`; without uv, `pip install pyyaml` (source: step 5)
-- After any change in `:design-system` run `./ag ds`; `ds-check` fails on a stale catalog and on a public composable without `@DsComponent` (source: step 5)
-- Adding a baseline entry is refused by `./ag guard`: fix the finding. Only a human adds an approval (source: kit hardening)
-- `.claude/commands/` and `.mcp.json` are generated and gitignored: regenerate with `./ag init claude` on each clone; `./ag init --check` tells when they are stale (source: step 4)
-- Ticket ids are claimed on the remote (`refs/ag/ids/<ID>`): never reuse or hand-pick a number; `tickets.claim_remote` in `.agents/config.yml` (source: kit hardening)
+| Term | Definition |
+|---|---|
+| Entry | A journal record keyed by date; at most one entry exists for each date. |
+| Bullet | An ordered text item attached to an entry and one of its journal sections. |
