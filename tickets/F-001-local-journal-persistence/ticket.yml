@@ -1,0 +1,136 @@
+id: F-001
+type: feature
+title: Local journal persistence
+slug: local-journal-persistence
+status: plan
+priority: P2
+created: 2026-12-11T14:52+01:00
+updated: 2026-12-11T15:55+01:00
+subtasks:
+- id: F-001.1
+  title: Accept ADR-0001 and add core modules with build wiring
+  status: done
+  size: S
+  tier: small
+  files:
+  - settings.gradle.kts
+  - gradle/libs.versions.toml
+  - app/build.gradle.kts
+  - core/model/build.gradle.kts
+  - core/data/build.gradle.kts
+  spec:
+  - plan.md#decisions
+  - NFR-001
+  acceptance:
+  - ADR-0001 is accepted by a human and lists Room and KSP as new dependencies
+  - Both new build files apply the quality convention plugin
+  - :core:data and :app enable core-library desugaring and Room with KSP builds on AGP 9.5.3
+  - ./ag check fast passes with :core:model and :core:data included
+  assignee: agent
+  log:
+  - 2026-12-11T15:34+01:00 [agent] created
+  - 2026-12-11T15:41+01:00 [agent] files=settings.gradle.kts,gradle/libs.versions.toml,app/build.gradle.kts,core/model/build.gradle.kts,core/data/build.gradle.kts
+  - 2026-12-11T15:41+01:00 [agent] acceptance=ADR-0001 status is accepted (human approval) and lists Room and KSP|core/model
+    and core/data build files apply the quality convention plugin|core:data and :app enable core-library desugaring; Room
+    + KSP build with AGP 9.5.3|./ag check fast passes with :core:model and :core:data included
+  - 2026-12-11T15:41+01:00 [agent] acceptance=ADR-0001 is accepted by a human and lists Room and KSP as new dependencies,Both
+    new build files apply the quality convention plugin,:core:data and :app enable core-library desugaring and Room with KSP
+    builds on AGP 9.5.3,./ag check fast passes with :core:model and :core:data included
+  - 2026-12-11T15:52+01:00 [agent] status=in_progress, assignee=agent
+  - 2026-12-11T15:54+01:00 [agent] status=done
+- id: F-001.2
+  title: Define journal models, repository contract and result types
+  status: in_progress
+  size: S
+  tier: small
+  depends_on:
+  - F-001.1
+  files:
+  - core/model/src/main/kotlin/com/sotopatrick/logged/core/model/JournalModels.kt
+  spec:
+  - FR-001
+  - FR-002
+  - FR-003
+  - FR-008
+  - plan.md#models--contracts
+  acceptance:
+  - All journal models and contracts exist with KDoc (Entry; Bullet; EntryWithBullets; Mood with five V1 values; JournalSection
+    with three V1 sections; JournalRepository; JournalResult and JournalError)
+  - Property is spelled bedtime everywhere
+  - Module is pure Kotlin
+  assignee: agent
+  log:
+  - 2026-12-11T15:34+01:00 [agent] created
+  - 2026-12-11T15:41+01:00 [agent] acceptance=Entry, Bullet, EntryWithBullets, Mood (five V1 values), JournalSection (three
+    V1 sections), JournalRepository, JournalResult/JournalError exist with KDoc|Property is spelled bedtime everywhere|Module
+    is pure Kotlin
+  - 2026-12-11T15:41+01:00 [agent] acceptance=Module is pure Kotlin
+  - 2026-12-11T15:41+01:00 [agent] acceptance=All journal models and contracts exist with KDoc (Entry; Bullet; EntryWithBullets;
+    Mood with five V1 values; JournalSection with three V1 sections; JournalRepository; JournalResult and JournalError),Property
+    is spelled bedtime everywhere,Module is pure Kotlin
+  - 2026-12-11T15:55+01:00 [agent] status=in_progress, assignee=agent
+- id: F-001.3
+  title: Implement Room schema, DAO and database
+  status: todo
+  size: M
+  tier: medium
+  depends_on:
+  - F-001.2
+  files:
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalEntities.kt
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalDao.kt
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/JournalDatabase.kt
+  spec:
+  - FR-001
+  - FR-002
+  - FR-003
+  - US1
+  acceptance:
+  - Entry keyed uniquely by date; Bullets ordered by section and position
+  - Room schema is exported
+  log:
+  - 2026-12-11T15:34+01:00 [agent] created
+- id: F-001.4
+  title: Implement RoomJournalRepository with timestamps, errors and tests
+  status: todo
+  size: M
+  tier: medium
+  depends_on:
+  - F-001.3
+  files:
+  - core/data/src/main/kotlin/com/sotopatrick/logged/core/data/RoomJournalRepository.kt
+  - core/data/src/androidTest/java/com/sotopatrick/logged/core/data/RoomJournalRepositoryTest.kt
+  spec:
+  - FR-004
+  - FR-008
+  - NFR-001
+  - AC-1.1
+  - AC-1.2
+  - AC-1.3
+  - AC-1.4
+  - AC-1.6
+  acceptance:
+  - Entry and Bullet mutations update updatedAt atomically
+  - Saving a Bullet for a missing Entry and deleting an unknown Bullet id return JournalResult.Failure and deletes do not
+    renumber positions
+  - Read and write failures return JournalResult.Failure without journal content
+  - RoomJournalRepositoryTest passes on a device or emulator via :core:data:connectedDebugAndroidTest and the result is logged
+    with ./ag task log
+  log:
+  - 2026-12-11T15:34+01:00 [agent] created
+  - 2026-12-11T15:41+01:00 [agent] acceptance=Entry/Bullet mutations update updatedAt atomically|Saving a Bullet for a missing
+    Entry and deleting an unknown Bullet id return JournalResult.Failure; deletes do not renumber positions|Read/write failures
+    return JournalResult.Failure without journal content|RoomJournalRepositoryTest passes
+  - 2026-12-11T15:41+01:00 [agent] acceptance=Entry and Bullet mutations update updatedAt atomically,Saving a Bullet for a
+    missing Entry and deleting an unknown Bullet id return JournalResult.Failure and deletes do not renumber positions,Read
+    and write failures return JournalResult.Failure without journal content,RoomJournalRepositoryTest passes
+  - 2026-12-11T15:47+01:00 [agent] acceptance=Entry and Bullet mutations update updatedAt atomically,Saving a Bullet for a
+    missing Entry and deleting an unknown Bullet id return JournalResult.Failure and deletes do not renumber positions,Read
+    and write failures return JournalResult.Failure without journal content,RoomJournalRepositoryTest passes on a device or
+    emulator via :core:data:connectedDebugAndroidTest and the result is logged with ./ag task log
+log:
+- 2026-12-11T14:52+01:00 [agent] created (id claimed on origin)
+- 2026-12-11T15:06+01:00 [agent] status=spec
+- '2026-12-11T15:26+01:00 [agent] renamed: ''Build app foundations'' (build-app-foundations) -> ''Local journal persistence''
+  (local-journal-persistence)'
+- 2026-12-11T15:30+01:00 [agent] status=plan
